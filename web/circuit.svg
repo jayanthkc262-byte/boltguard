@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 335" font-family="Arial,sans-serif" font-size="17">
+<rect width="640" height="335" rx="15" fill="#10273c"/>
+<g fill="#fff" font-weight="bold"><text x="24" y="32">Bench signal paths</text><text x="448" y="32" fill="#8fbed4" font-size="14">LOGIC • 3.3 V</text></g>
+<g fill="none" stroke-linejoin="round" stroke-width="3"><path d="M197 77H350" stroke="#ff9767"/><path d="M197 116H350V77H455" stroke="#45e1b6"/><path d="M197 163H457" stroke="#6db4ff"/><path d="M197 202H457M197 235H457" stroke="#ceacff"/><path d="M197 280H565V255M565 187V198M565 141V99" stroke="#aec1cb"/></g>
+<rect x="24" y="51" width="173" height="253" rx="13" fill="#05777d" stroke="#44b2ab"/>
+<g fill="#fff" font-weight="bold"><text x="42" y="128">Arduino</text><text x="42" y="154" font-size="22">UNO Q</text><text x="42" y="180" font-size="14">MCU + Linux</text></g>
+<g text-anchor="end" fill="white"><text x="181" y="82">3V3</text><text x="181" y="121">A0</text><text x="181" y="168">D2</text><text x="181" y="207">D20</text><text x="181" y="240">D21</text><text x="181" y="285">GND</text></g>
+<g fill="#203d55" stroke="#8fb3c5"><rect x="455" y="55" width="161" height="44" rx="7"/><rect x="455" y="141" width="161" height="46" rx="7"/><rect x="455" y="198" width="161" height="57" rx="7"/></g>
+<path d="M240 77h95" stroke="#10273c" stroke-width="16"/><path d="M240 77h10l6-9 9 18 9-18 9 18 9-18 9 18 9-18 7 9h18" stroke="#ffda7d" stroke-width="3" fill="none"/>
+<g fill="#f0faff" text-anchor="middle"><text x="535" y="83">10 kΩ</text><text x="535" y="169">SW-420</text><text x="535" y="220">SSD1306</text><text x="535" y="241" font-size="14">optional</text><text x="288" y="58" fill="#ffda7d">FSR402</text><text x="297" y="110">ADC</text><text x="304" y="157">Digital out</text><text x="302" y="195">SDA</text><text x="302" y="229">SCL</text><text x="345" y="274">Common ground</text><text x="321" y="324" font-size="14" fill="#a7cee3">Signal overview • Module supply wiring omitted</text></g>
+<circle cx="350" cy="77" r="5" fill="#41e0b6"/>
+</svg>

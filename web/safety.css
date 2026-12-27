@@ -1,0 +1,44 @@
+.onSafety :is(.bar .actions,#sitebar,#fresh,#source,#ask){display:none!important}
+.onSafety .bar{margin:16px 0 13px}
+.filmLaunch,.downloadFilm,.filmLead,.filmTools,.filmRead,.chapterList button,.safetyRoom #playFilm{display:flex;align-items:center;gap:9px}
+.filmLaunch{border-radius:8px;padding:9px 13px;background:#122d41;color:#c3fff5;font-weight:650;font-size:.89rem;white-space:nowrap}
+.filmLaunch .icon{width:16px;height:16px}.filmLaunch:hover{background:#1d4b61}
+.safetyRoom{--sea:#64e3d6;--pale:#aec5d8;--night:#10263a;--border:#30495e;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.filmLead,.filmRead{justify-content:space-between;flex-wrap:wrap}
+.filmLead h2,.safetyActions h2{font-size:1.35rem;letter-spacing:-.035em}
+.captionFilm{color:var(--good);font:700 .77rem/1.7 monospace;letter-spacing:.075em}
+.downloadFilm,.backStudy{font-size:.91rem;font-weight:650;color:var(--good)}
+.downloadFilm{border:1px solid var(--edge);border-radius:9px;padding:9px 14px;background:var(--panel)}
+.filmGrid{display:grid;grid-template-columns:minmax(0,2.85fr) minmax(252px,1fr);align-items:start;gap:14px}
+.filmDeck,.chapterList{border-radius:14px;background:var(--night);color:#eef7ff;overflow:hidden;border:1px solid var(--border);min-width:0}
+.cinema{position:relative;aspect-ratio:16/9;background:#051526}
+.cinema video{display:block;width:100%;height:100%;object-fit:contain}
+.safetyRoom button{background:#1b374e;color:#edf9ff;border:1px solid #416079;box-shadow:none}
+.safetyRoom button:hover{background:#275372}
+.safetyRoom [hidden]{display:none!important}
+.safetyRoom #playFilm{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);background:#092235ee;color:white;border:1px solid #8fdccf;font-size:1rem;font-weight:650;padding:14px 24px;border-radius:32px;box-shadow:0 8px 22px #04141b66}
+#playFilm svg{fill:var(--sea);stroke:var(--sea)}
+#turnChoice{position:absolute;inset:0;background:#081928e6;display:grid;place-items:center;padding:10px;text-align:center}
+#turnChoice h3{font-size:clamp(1rem,1.6vw,1.4rem);color:white;margin:6px 0 15px}
+#turnChoice>div>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#turnChoice .captionFilm,.filmRead b{color:var(--sea)}
+#safeCut,.safetyRoom #decisionMode{background:var(--sea);color:#10263a;border-color:transparent}
+.safetyRoom #decisionMode:hover,#safeCut:hover{background:#9af1e7}
+.filmRead{padding:16px 19px 5px}.filmRead span,.chapterList button span{color:var(--pale);font:600 .85rem monospace}
+.filmDeck p,.chapterList p{font-size:.89rem;color:#c1d4e3;line-height:1.55;margin:0 19px 15px}
+.filmDeck #filmError{color:#ffbf94}
+.filmTools{padding:0 19px 18px;flex-wrap:wrap}
+.chapterList{padding:17px 10px 5px}.chapterList h3{color:white;margin:0 10px 12px;font-size:1rem}
+.chapterList button{padding:13px 10px;border:0;background:none;width:100%;text-align:left;gap:12px}
+.chapterList button[aria-current=step]{background:#20495c;color:var(--sea)}
+.chapterList button svg{margin-left:auto;height:14px}
+.chapterList p{padding-top:14px;border-top:1px solid var(--border);font-size:.82rem;margin:10px}
+.safetyActions{padding:20px;border:1px solid var(--edge);background:var(--panel);border-radius:14px}
+.safetyActions>div{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:15px}
+.safetyActions h3{color:var(--ink);font-size:1rem}.safetyActions p,.filmNotes p{font-size:.9rem;line-height:1.6;margin:6px 0;color:var(--muted)}
+.safetyActions article{border-top:2px solid var(--good);padding:12px 0 0}.safetyActions article:nth-child(2){border-color:var(--orange)}
+.filmNotes summary{cursor:pointer;font-weight:600}.filmNotes a{color:var(--good);text-decoration:underline}
+@media(max-width:1000px){.filmGrid{grid-template-columns:minmax(0,1fr)}.chapterList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chapterList h3,.chapterList p{grid-column:1/-1}}
+@media(max-width:705px){.safetyActions>div,.chapterList{grid-template-columns:1fr}.filmLead h2{font-size:1.1rem}.filmTools,.filmRead{padding-left:12px;padding-right:12px}.filmDeck p{margin-left:12px;margin-right:12px}.filmTools button,#turnChoice button{font-size:.78rem;padding:7px;min-height:34px}.safetyRoom #playFilm{padding:10px 14px}.onStudy .actions{flex-wrap:wrap}.filmLaunch{padding:8px;justify-content:center;flex:1}.onStudy .bar .actions button{white-space:nowrap}.onStudy .bar .actions{gap:6px}}
+@media(max-width:450px){.filmLaunch{flex:1 0 100%}#turnChoice h3{font-size:.91rem}#turnChoice .captionFilm{font-size:.68rem}}
+.filmLaunch[hidden]{display:none!important}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoltGuard AI · Device setup</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap stack" style="max-width:780px;padding:35px 0">
+<a class="brand" href="./"><img width="33" height="36" alt="" src="logo.svg">BoltGuard <b>AI</b></a>
+<h1>Connect a bench device</h1>
+<section class="card stack"><h2>1 · Check the fixture</h2><p>Use an unloaded demonstration joint. Review the hardware guide and check the 3.3 V interfaces before applying power. The FSR402 reports relative ADC counts. SW-420 counts switch transitions.</p>
+<h2>2 · Load the monitoring sketch</h2><p>Use the BoltGuard AI source package. Select Arduino UNO Q in Arduino IDE and open <code>firmware/BoltGuard/BoltGuard.ino</code>. Install the Zephyr board core and Arduino_RouterBridge. Upload and check that the monitor prints one JSON record about every seven seconds.</p>
+<h2>3 · Run the private receiver</h2><p>On the board’s Linux side, open the project directory. Install the Python dependency from requirements.txt in a virtual environment. Start <code>python -m backend.server</code> and <code>python -m backend.bridge</code> in separate terminals with that environment active.</p>
+<h2>4 · Open the local console</h2><p>From the board use its localhost browser. From a laptop forward port 8765 over SSH as explained in the project README. Open <code>http://127.0.0.1:8765/#device</code>, enter the local reader key, then select Connect receiver. Never submit keys to the public site.</p>
+<h2>5 · Capture a reference</h2><p>Wait for five consecutive stable windows, then choose Calibration and Capture baseline. Record independent labeled trials in History. Export each trial before switching devices.</p>
+<h2>6 · Review the signal</h2><p>Use Signal lab to compare window quality, train with labelled trials or import accelerometer CSV data. Optional ADXL345 capture is a separate sketch. See docs/OPERATIONS.md for its limitations.</p>
+<h2>7 · Set up local accounts</h2><p>In the project directory on the receiver computer, run <code>python -m backend.operations</code> to create an administrator. Open Receiver team on the private console. Register the fixture ID and set an inspection date. The hosted demo cannot receive private data.</p>
+<a class="link" href="./">Return to the dashboard</a></section></main></body></html>
