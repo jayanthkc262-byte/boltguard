@@ -1,0 +1,36 @@
+name: BoltGuard AI checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: g++ -std=c++17 -Wall -Wextra -Werror tests/window.cpp -o /tmp/bg-window && /tmp/bg-window
+      - run: g++ -std=c++17 -Wall -Wextra -Werror tests/capture.cpp -o /tmp/bg-capture && /tmp/bg-capture
+      - run: python tools/refresh_assets.py --check
+      - run: python -m unittest discover -s tests -v
+      - run: node --test tests/core.test.mjs
+      - run: python tools/model.py
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/ui.py
+  uno-q:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:zephyr@0.55.0
+          arduino-cli lib install Arduino_RouterBridge@0.4.3 "Adafruit SSD1306@2.5.17"
+          arduino-cli compile --fqbn arduino:zephyr:unoq firmware/BoltGuard
+          arduino-cli compile --fqbn arduino:zephyr:unoq --build-property compiler.cpp.extra_flags=-DBG_OLED=1 firmware/BoltGuard
+          arduino-cli compile --fqbn arduino:zephyr:unoq firmware/Acceleration
