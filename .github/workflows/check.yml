@@ -6,11 +6,11 @@ jobs:
   monitor:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - run: g++ -std=c++17 -Wall -Wextra -Werror tests/window.cpp -o /tmp/bg-window && /tmp/bg-window
@@ -25,12 +25,12 @@ jobs:
   uno-q:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: arduino/setup-arduino-cli@v2
       - run: |
           arduino-cli core update-index
           arduino-cli core install arduino:zephyr@0.55.0
-          arduino-cli lib install Arduino_RouterBridge@0.4.3 "Adafruit SSD1306@2.5.17"
+          arduino-cli lib install Arduino_RouterBridge@0.4.3 "Adafruit SSD1306@2.5.18"
           arduino-cli compile --fqbn arduino:zephyr:unoq firmware/BoltGuard
           arduino-cli compile --fqbn arduino:zephyr:unoq --build-property compiler.cpp.extra_flags=-DBG_OLED=1 firmware/BoltGuard
           arduino-cli compile --fqbn arduino:zephyr:unoq firmware/Acceleration
