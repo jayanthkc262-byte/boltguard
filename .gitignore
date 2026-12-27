@@ -8,3 +8,11 @@ __pycache__/
 secrets.h
 *.log
 *.pem
+!reference/calibration-trials-template.csv
+!.env.example
+*.pyc
+node_modules/
+local/
+build/
+!web/sample.csv
+film-build/
