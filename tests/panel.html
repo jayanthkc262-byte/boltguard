@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>BoltGuard AI · isolated UI checks</title>
+<p>Local test harness · all signals are synthetic. Use a fresh browser profile.</p>
+<pre id="result">Running…</pre><iframe title="Test panel" width="390" height="850"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'),log=document.querySelector('pre')
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const assert=(v,msg)=>{if(!v)throw Error(msg);log.textContent+='\nPASS '+msg}
+frame.onload=async()=>{try{
+ const doc=frame.contentDocument,el=s=>doc.querySelector(s),press=s=>el(s).click()
+ const errors=[]
+ frame.contentWindow.addEventListener('error',e=>errors.push(e.message))
+ frame.contentWindow.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)))
+ const choose=v=>{let a=el('#jointScenario select')||el('#scenarioWrap select');a.value=v;a.dispatchEvent(new Event('change',{bubbles:true}))}
+ const nav=async page=>{press('nav a[href="#'+page+'"]');await wait(150)}
+ assert(doc.querySelectorAll('.jointPin').length===6,'Six selectable joints')
+ press('#pinJ-04');choose('Sensor offline')
+ assert(el('#detailValues').innerText.includes('—')&&el('.beacon.dim'),'Offline hides readings and dims sensor')
+ press('#pinJ-03')
+ assert(el('#stateBadge').textContent==='Warning','Independent joint states')
+ press('#pinJ-04');choose('Normal');press('#pinJ-03')
+ const site=v=>{const a=el('#sitebar select');a.selectedIndex=v;a.dispatchEvent(new Event('change',{bubbles:true}))}
+ const waitArt=async selector=>{
+  for(let j=0;j<100;j++){
+   if(el(selector+' canvas[data-loaded]'))return
+   await wait(50)
+  }
+  throw Error('Illustration did not load for '+selector)
+ }
+ const total=el('#sitebar select').options.length
+ assert(total>=113,'Catalogue size')
+ for(let i=0;i<total;i++){
+  if(i%4===0)await wait(30)
+  site(i);const name=el('#sitebar select').value
+  assert(el('.spanPanel h2').textContent===name&&el('#instruments').innerText.includes('5000 ms')&&doc.querySelectorAll('.jointPin').length===6,'Location '+name)
+  const models=new Set()
+  for(const b of [...doc.querySelectorAll('.jointPin')]){
+   const id=b.id;press('#'+id)
+   const image=el('.detailCard .jointArt')
+   if(!image.dataset.view.endsWith(id.slice(3)))throw Error('Wrong sensor view '+name)
+   models.add(image.dataset.model)
+   if(!el('.detailCard h2').innerText.includes(id.slice(3)))throw Error('Joint '+name+' '+id)
+  }
+  if(models.size<3)throw Error('Joint variety '+name)
+ }
+ assert(true,'Inspected all '+total*6+' joints')
+ site(3);press('#pinJ-04');choose('Sensor offline');site(4)
+ assert(el('#stateBadge').innerText==='Normal','Site isolation')
+ site(3);assert(el('#stateBadge').innerText==='Offline','Restored disconnected joint')
+ choose('Normal');site(0);press('#pinJ-03')
+ await nav('locations')
+ assert(doc.querySelectorAll('#atlasRows tr').length===total,'All locations')
+ let captured
+ const intercept=e=>{if(e.target.download){e.preventDefault();captured=fetch(e.target.href).then(r=>r.text())}}
+ doc.addEventListener('click',intercept,true)
+ press('[data-action=fleetCSV]')
+ doc.removeEventListener('click',intercept,true)
+ const output=(await captured).trim().split('\n').slice(1)
+ assert(output.length===total*6&&new Set(output.map(r=>r.split(',').slice(1,3).join('/'))).size===total*6,'Directory CSV has one row per monitoring point')
+ assert(output.some(r=>r.includes('"Canal footbridge"')&&r.startsWith('DEMO,LAB1,J-03,7.2,')),'Scaled local model export')
+ press('[data-action=kind1]');assert(doc.querySelectorAll('#atlasRows tr').length>=68,'Major crossings filter')
+ press('[data-action=kind2]');assert(doc.querySelectorAll('#atlasRows tr').length>=34,'Small & local filter')
+ press('[data-action=clearAtlas]')
+ press('[data-action=area1]');assert(doc.querySelectorAll('.mapDot').length>4&&el('[data-action^=cluster]'),'World clusters')
+ press('[data-action=area0]');assert(doc.querySelectorAll('.mapDot').length>3&&doc.querySelectorAll('#atlasRows tr').length>=39,'India map')
+ const query=el('#siteQuery');query.value='Bandra';query.dispatchEvent(new Event('input'))
+ assert(doc.querySelectorAll('#atlasRows tr').length===1,'Name search')
+ query.value='';query.dispatchEvent(new Event('input'))
+ press('[data-action=kind5]')
+ assert(doc.querySelectorAll('#atlasRows tr').length>=10,'Karnataka crossings')
+ press('[data-action^=cluster]');assert(el('dialog .clusterList button'),'Cluster list');press('dialog .clusterList button')
+ press('[data-action=kind3]');press('#atlasRows button');press('[data-action=visitJ-03]');await wait(180)
+ assert(el('[data-action=cross]').textContent.includes('walker'),'Walking load')
+ await nav('locations');press('[data-action=kind4]');press('#atlasRows button');press('[data-action=visitJ-03]');await wait(180)
+ assert(el('[data-action=cross]').textContent.includes('train'),'Rail load')
+ await nav('locations');press('[data-action=clearAtlas]')
+ press('[data-action=loc2]');press('[data-action=visitJ-03]');await wait(180)
+ assert(el('.spanPanel h2').innerText==='Howrah Bridge','Directory to bridge')
+ site(0)
+ await nav('components');assert(doc.querySelectorAll('details').length===10&&el('.schematic').complete,'Ten components and wiring diagram')
+ const price=el('#price0'),qty=el('#qty0'),initialValues=[price.value,qty.value]
+ price.value='21.35';qty.value='2';price.dispatchEvent(new Event('input',{bubbles:true}))
+ assert(el('#cost0').innerText.includes('42.70'),'Fixture budget total')
+ price.value='-1';price.dispatchEvent(new Event('input',{bubbles:true}))
+ assert(el('#cost0').innerText==='—','Invalid price excluded')
+ price.value=initialValues[0];qty.value=initialValues[1];price.dispatchEvent(new Event('input',{bubbles:true}))
+ const initialCheck=el('[data-component]').checked
+ press('[data-component]');assert(el('[data-component]').checked!==initialCheck,'Manual hardware review')
+ await nav('history');await nav('components')
+ assert(el('[data-component]').checked!==initialCheck,'Review retained after navigation')
+ press('[data-component]')
+ await nav('overview')
+ const weather=el('#weather select');weather.value='Night';weather.dispatchEvent(new Event('change',{bubbles:true}))
+ assert(el('#world.Night'),'Night scene')
+ press('[data-action=cross]');assert(el('#bridgeInfo progress'),'Truck crossing starts')
+ press('[data-action=cross]');assert(!el('#bridgeInfo progress'),'Truck crossing stops')
+ await waitArt('.detailCard')
+ press('[data-action=probe]');assert(el('dialog').innerText.includes('West midspan'),'Sensor detail')
+ await waitArt('dialog .jointArt')
+ assert(el('dialog .jointArt').dataset.model===el('.detailCard .jointArt').dataset.model,'Matching expanded illustration')
+ press('[data-action=inspectNodeJ-01]');await waitArt('dialog .jointArt')
+ assert(el('dialog .jointArt').dataset.model==='post'&&el('.detailCard .jointArt').dataset.model==='post','Joint switch in expanded view')
+ press('[data-action=inspectNodeJ-03]');press('[data-action=close]')
+ press('#ask');press('[data-action=answer1]');assert(el('#answer').innerText.includes('J-03'),'Joint comparison');press('[data-action=close]')
+ for(const name of ['Baseline drift','Critical drop','Sensor offline','Normal','High vibration']){
+ choose(name)
+ assert(el('#stateBadge').textContent===({'Baseline drift':'Warning','Critical drop':'Critical','Sensor offline':'Offline','Normal':'Normal','High vibration':'Warning'})[name],name)
+ }
+ await nav('bench');press('[data-action=assembled]');press('[data-action=right]')
+ assert(el('#metal').src.endsWith('0-1.webp'),'Turntable')
+ await nav('overview');const wasDark=el('html').classList.contains('dark');press('#theme');assert(el('html').classList.contains('dark')!==wasDark,'Dark theme');press('#theme')
+ for(const width of [360,390,768,1024,1280]){
+ frame.width=width;await wait(80)
+ assert(el('html').scrollWidth<=width,'Overview width '+width)
+ }
+ frame.width=390
+ await nav('trials')
+ for(const width of [360,390,768,1024,1280]){
+  frame.width=width;await wait(100)
+  assert(el('html').scrollWidth<=width,'Bench trials width '+width)
+ }
+ assert(el('#eventCount b').textContent==='10 counted'&&el('#eventCount em').textContent==='10 suppressed','Cool-down comparison')
+ const adjust=(id,value)=>{const node=el(id);node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}))}
+ adjust('#dead',0);assert(el('#eventCount b').textContent==='20 counted','No cooldown')
+ press('#resetDead');adjust('#cursorAt',44);assert(el('#atTime').textContent==='440 ms'&&el('#atLevel').textContent.includes('HIGH'),'Synchronized trace cursor')
+ assert(doc.querySelectorAll('.benchTable .hit').length===2,'Two flagged windows')
+ assert(el('#selectedTrial').textContent.includes('Window 4'),'First sustained change selected')
+ adjust('.runPlot input',1);assert(el('#selectedTrial').textContent.includes('Within bands'),'Review trace evidence by trial window')
+ adjust('#adcLimit',25);adjust('#edgeLimit',20)
+ assert(doc.querySelectorAll('.benchTable .hit').length===0,'Trial limits update evidence')
+ press('#defaultsBench')
+ doc.addEventListener('click',intercept,true)
+ press('#saveTrace')
+ const rawCSV=await captured
+ assert(rawCSV.trim().split('\n').length===501&&rawCSV.includes('EXAMPLE,0,440,'),'All raw sample rows labelled')
+ press('#export')
+ const book=await captured
+ assert(book.startsWith('PK')&&book.includes('Contact shift')&&book.includes('Synthetic example')&&book.includes('Offset ms'),'Bench workbook content')
+ doc.removeEventListener('click',intercept,true)
+ const refLog=el('#log0').value,secondLog=el('#log1').value
+ press('#ownLogs');adjust('#log0',refLog);adjust('#log1','Average Pressure: 100')
+ assert(el('#comparison').textContent.includes('Incomplete'),'Partial logs blocked')
+ adjust('#log1',secondLog)
+ assert(doc.querySelectorAll('.benchTable .hit').length===2&&el('#logContext').textContent.includes('unverified'),'Original serial text accepted locally')
+ press('#rxLogs');assert(!el('#log0').value&&!el('.benchTable')&&el('#captureStatus').textContent.includes('Connect'),'Receiver never substitutes demo logs')
+ press('#ownLogs');assert(el('#log1').value===secondLog,'Local logs survive source tab switches')
+ frame.width=390
+ await nav('study')
+ for(const width of [360,390,768,1024,1280]){
+  frame.width=width;await wait(120)
+  assert(el('html').scrollWidth<=width,'Study width '+width)
+ }
+ assert(doc.querySelectorAll('.stationLabel').length===6,'Six projected stations')
+ const studySite=el('#sitebar select').selectedIndex
+ const studyTotal=el('#sitebar select').options.length
+ for(let i=0;i<studyTotal;i++){
+  site(i)
+  const name=el('#sitebar select').value
+  const strips=[...doc.querySelectorAll('.channel')]
+  assert(strips.length===6&&strips.every(b=>b.querySelector('strong').textContent.length>0&&b.querySelector('.chanName').textContent)&&el('#gapLabel').textContent.includes('mm'),'Study channels '+name)
+  if(i%7===0)await wait(25)
+ }
+ site(studySite);press('#station2');press('#defaults')
+ press('#heatOverlay');assert(!el('#heatKey').hidden,'Deck response overlay')
+ press('#wideMode');assert(el('.wideStudy')&&el('body').classList.contains('lockStudy'),'Expanded bridge')
+ press('#wideMode');assert(!el('.wideStudy'),'Exit expanded view')
+ press('#gapTime');assert(el('#gapLabel').textContent.includes(el('#studyTime').textContent.split(' ')[0]+' s'),'Synchronized maximum gap')
+ const currentFrame=el('#scrub').value
+ press('[data-channel="1"]')
+ assert(el('.inspector h2').textContent.includes('J-02')&&el('#scrub').value===currentFrame,'Inspect a channel at the same instant')
+ press('#station2')
+ if(el('#clearRun'))press('#clearRun')
+ press('#pinRun');adjust('#loss',60)
+ assert(doc.querySelectorAll('.caseDelta button').length===6&&el('.caseHead').textContent.includes('60%'),'Pin and compare all peaks')
+ doc.addEventListener('click',intercept,true)
+ press('#saveRun');assert((await captured).includes('Max gap s'),'Excel case report')
+ doc.removeEventListener('click',intercept,true)
+ site(studySite===1?2:1);assert(!!el('#pinRun'),'Pins remain site specific')
+ site(studySite);press('#restoreRun');assert(el('#loss').value==='35','Restore saved case')
+ press('#clearRun')
+ if(el('#shareRun')){
+  press('#shareRun')
+  assert(el('#sharedStudy').value.includes('joint=J-03')&&el('#sharedStudy').value.endsWith('#study'),'Simulation link carries station')
+  press('[data-action=close]')
+ }
+ frame.width=360
+ press('#allStudies')
+ assert(el('dialog').scrollWidth<=el('dialog').clientWidth+1,'Study chooser fits a phone')
+ frame.width=1280
+ assert(doc.querySelectorAll('.sweepItem').length===studyTotal,'All locations in comparison')
+ adjust('#studyKind','lab');assert(doc.querySelectorAll('.sweepItem').length===11,'Eleven virtual labs')
+ adjust('#studyKind','all');adjust('#studyFind','Howrah');assert(doc.querySelectorAll('.sweepItem').length===1,'Location search')
+ doc.addEventListener('click',intercept,true)
+ press('#saveSurvey')
+ const sheetData=await captured
+ assert(sheetData.includes('Howrah Bridge')&&!sheetData.includes('Brooklyn Bridge'),'Excel includes only filtered bridges')
+ doc.removeEventListener('click',intercept,true)
+ press('.sweepItem')
+ assert(el('#sitebar select').value==='Howrah Bridge'&&!el('dialog').open,'Load comparison drill-down')
+ site(studySite);press('#station2');press('#defaults')
+ const base=el('#basePeak').textContent
+ const setLoss=v=>{el('#loss').value=v;el('#loss').dispatchEvent(new Event('input'))}
+ setLoss(0)
+ assert(base===el('#trialPeak').textContent&&el('#peakChange').textContent==='0.0%','Study unchanged reference')
+ setLoss(45)
+ assert(el('#trialPeak').textContent!==base,'Study recalculation')
+ press('#station4')
+ assert(el('#focusLabel').textContent.includes('J-03')&&el('.inspector h2').textContent.includes('J-05'),'Separate inspection and change')
+ press('#target')
+ assert(el('#focusLabel').textContent.includes('J-05'),'Relocated stiffness change')
+ press('#elevation')
+ assert(el('#elevation').getAttribute('aria-pressed')==='true','Bridge elevation')
+ press('#orbit');press('#runStudy');await wait(170)
+ assert(el('#runStudy').textContent==='Pause','Playback')
+ press('#runStudy');press('#peak')
+ doc.addEventListener('click',intercept,true)
+ press('#export')
+ doc.removeEventListener('click',intercept,true)
+ assert((await captured).includes('J06_trial_mm')&&!el('dialog').open,'Study time series export')
+ press('#blind')
+ for(let i=0;!el('#showCase')&&i<120;i++)await wait(100)
+ assert(doc.querySelectorAll('.fitRow').length===6,'Blind model fit')
+ press('#showCase');press('#useCase');await wait(120)
+ assert(!el('dialog').open&&el('#focusLabel').textContent.includes(el('.inspector h2').textContent.slice(0,4)),'Inspect hidden change')
+ const WorkerClass=frame.contentWindow.Worker
+ frame.contentWindow.Worker=class{constructor(){throw Error('Workers unavailable')}}
+ press('#blind')
+ for(let i=0;!el('#showCase')&&i<120;i++)await wait(100)
+ assert(doc.querySelectorAll('.fitRow').length===6,'Blind model fallback without workers')
+ frame.contentWindow.Worker=WorkerClass
+ press('[data-action=close]')
+ press('#station2');press('#defaults');frame.width=390
+ press('#filmLaunch');await wait(180)
+ assert(el('#film')&&doc.querySelectorAll('[data-cue]').length===7,'Safety film and seven chapters')
+ for(const width of [360,390,768,1024,1280]){
+  frame.width=width;await wait(100)
+  assert(el('html').scrollWidth<=width,'Film width '+width)
+ }
+ assert(el('.downloadFilm').href.endsWith('BoltGuard-Safety.mp4')&&el('.safetyActions').textContent.includes('112'),'Film download and local emergency guidance')
+ frame.width=390
+ await nav('overview')
+ press('[data-action=response]');await wait(240)
+ assert(doc.querySelectorAll('#responseBar i').length===6,'Response map')
+ press('[data-action=response]')
+ await nav('operations')
+ assert(doc.querySelectorAll('.heat').length===6*total,'Heatmap completeness')
+ const find=el('#findSite');find.value='Howrah';find.dispatchEvent(new Event('input'))
+ assert(doc.querySelectorAll('.heat').length===6,'Heatmap filtering')
+ press('.heat');await wait(200)
+ assert(el('.spanPanel h2').textContent==='Howrah Bridge','Heatmap drill down')
+ site(0);press('#pinJ-03')
+ await nav('lab')
+ assert(el('#spectrum svg')&&el('#channels').textContent.includes('Temperature'),'FFT and auxiliary sensors')
+ press('[data-action=trialExample]')
+ assert(el('#training').textContent.includes('8 trials'),'Held out classifier')
+ press('[data-action=modelClear]')
+ await nav('alerts')
+ press('[data-action^=ticket]')
+ const caseForm=el('#editCase')
+ caseForm.elements.owner.value='Test operator';caseForm.elements.note.value='Check fixture';caseForm.elements.due.value='2099-01-01'
+ caseForm.requestSubmit()
+ assert(el('.list').textContent.includes('Test operator'),'Assigned case')
+ await nav('reports')
+ assert(el('#printReport')&&el('[data-action=sheet]'),'Workbook and print panel')
+ for(const page of ['operations','lab','team','locations','components','alerts','history','calibration','device','network','trends','guide','bench','reports','overview']){
+ press('nav a[href="#'+page+'"]');await wait(140)
+ assert(el('html').scrollWidth<=390,page+' width')
+ if(page==='network')assert(doc.querySelectorAll('tbody tr').length===6,'Six directory entries')
+ if(page==='alerts'){if(el('[data-action^=ack]'))press('[data-action^=ack]');assert(el('.list').innerText.includes('Acknowledged'),'Acknowledgment')}
+ if(page==='calibration'){press('[data-action=clear]');assert(el('#capture').innerText.includes('Data insufficient'),'Cleared baseline');choose('Normal');choose('Normal');choose('Normal');press('[data-action=set]');assert(el('#capture').innerText.includes('ADC'),'Calibrated')}
+ }
+ press('#source');press('[data-action=replay]');press('[data-action=example]');await wait(450)
+ assert(el('#source').innerText.includes('Replay'),'Loaded recording')
+ press('#pause');assert(el('#pause').title==='Resume stream','Paused')
+ press('#export');assert(el('[data-action=csv]')&&el('[data-action=report]'),'Report dialog')
+ press('[data-action=close]');assert(!errors.length,'Zero runtime errors '+errors.slice(0,2).join(' '));log.textContent+='\nCOMPLETE'
+ }catch(e){log.textContent+='\nFAIL '+e.message}}
+frame.src='./index.html#overview'
+</script></html>
